@@ -6,6 +6,10 @@ export const metadata: Metadata = {
   title: "Classes · Learning Dashboard",
   description:
     "A glassmorphism learning-management dashboard built with Next.js, Tailwind CSS and GSAP.",
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -10,6 +10,7 @@ import {
 import gsap from "gsap";
 import {
   Bell,
+  GraduationCap,
   ChevronDown,
   LogOut,
   Search,
@@ -188,27 +189,8 @@ export function Header({
   return (
     <header className="flex items-center justify-between gap-3">
       <div className="hd-item flex items-center gap-2.5">
-        <div className="logo relative h-[26px] w-[30px]">
-          <svg viewBox="0 0 60 52" className="h-full w-full drop-shadow">
-            <defs>
-              <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#5fe0e8" />
-                <stop offset="1" stopColor="#0d8fb0" />
-              </linearGradient>
-              <linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#b2f5ee" />
-                <stop offset="1" stopColor="#1fb4b0" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M4 12Q4 4 12 4H30Q38 4 38 12V22H50Q56 22 56 28V42Q56 48 50 48H12Q4 48 4 40Z"
-              fill="url(#lg1)"
-            />
-            <path
-              d="M4 34C18 24 32 44 56 30V42Q56 48 50 48H12Q4 48 4 40Z"
-              fill="url(#lg2)"
-            />
-          </svg>
+        <div aria-label="Company Name learning dashboard" className="logo grid h-[30px] w-[30px] place-items-center rounded-[10px] bg-[linear-gradient(145deg,#54d9e4,#0784a5)] text-white shadow-[0_5px_12px_-4px_rgba(13,132,165,0.65)] ring-1 ring-white/80">
+          <GraduationCap size={18} strokeWidth={2.2} />
         </div>
         <span className="text-[13px] font-semibold text-slate-800">
           Company Name

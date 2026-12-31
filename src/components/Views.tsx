@@ -3,10 +3,9 @@
 import { useMemo, useRef, type ReactNode } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { Activity, BookOpen, CircleCheck, Users } from "lucide-react";
+import { Activity, BookOpen, CircleCheck, Users, ArrowUpRight, CalendarDays, CheckCircle2, Clock3, FileText, MessageCircle, MoreHorizontal, Search, Send } from "lucide-react";
 import type { ClassItem } from "@/lib/types";
 import { ClassIcon, CountUp } from "./ui";
-import { NAV, type ViewKey } from "./Sidebar";
 
 /* ----------------------- Mount animation wrapper ------------------------- */
 export function ViewWrap({
@@ -219,68 +218,50 @@ export function OverviewView({ classes }: { classes: ClassItem[] }) {
   );
 }
 
-/* ------------------------------ Placeholder ------------------------------ */
-const COPY: Partial<Record<ViewKey, string>> = {
-  trainees: "Manage trainee profiles, attendance and certificates in one place.",
-  discussions: "Class conversations, announcements and Q&A threads will live here.",
-  groups: "Organise trainees into cohorts and project teams.",
-  library: "A shared library of lessons, slides and learning materials.",
-};
+/* ------------------------- Sample data sections -------------------------- */
+const DEMO = "Demo data";
+const panel = "rounded-[22px] border border-white/80 bg-white/65 p-5 backdrop-blur";
+const trainees = [
+  { name: "Amina Rahimi", email: "amina.rahimi@example.com", course: "JavaScript Essentials", progress: 86, status: "On track", color: "bg-violet-100 text-violet-700", initials: "AR" },
+  { name: "Omar Safi", email: "omar.safi@example.com", course: "Database Fundamentals", progress: 72, status: "On track", color: "bg-cyan-100 text-cyan-700", initials: "OS" },
+  { name: "Laila Ahmad", email: "laila.ahmad@example.com", course: "Front End Fundamentals", progress: 48, status: "Needs attention", color: "bg-rose-100 text-rose-700", initials: "LA" },
+  { name: "Farid Noori", email: "farid.noori@example.com", course: "JavaScript Essentials", progress: 91, status: "On track", color: "bg-amber-100 text-amber-700", initials: "FN" },
+  { name: "Zahra Hamidi", email: "zahra.hamidi@example.com", course: "Learning Soft Skills", progress: 64, status: "On track", color: "bg-emerald-100 text-emerald-700", initials: "ZH" },
+];
+const discussions = [
+  { title: "How to structure async error handling?", text: "I’m working through the API exercise and would love to see how others handle retries.", author: "Amina Rahimi", course: "JavaScript Essentials", replies: 8, time: "12 min ago", color: "bg-violet-100 text-violet-700", initials: "AR", tag: "Question" },
+  { title: "Week 3 project showcase", text: "Share a link to your project and one thing you learned while building it.", author: "David Wallace", course: "JavaScript Essentials", replies: 14, time: "1 hour ago", color: "bg-cyan-100 text-cyan-700", initials: "DW", tag: "Announcement" },
+  { title: "SQL joins practice sheet", text: "Added a few extra practice prompts for anyone who wants a challenge.", author: "Omar Safi", course: "Database Fundamentals", replies: 5, time: "3 hours ago", color: "bg-amber-100 text-amber-700", initials: "OS", tag: "Resource" },
+];
+const groups = [
+  { name: "Cohort Alpha", course: "JavaScript Essentials", members: 24, progress: 76, next: "Code review · Today, 2:00 PM", color: "from-violet-500 to-indigo-500", initials: "CA" },
+  { name: "Data Explorers", course: "Database Fundamentals", members: 18, progress: 61, next: "SQL workshop · Tomorrow, 10:30 AM", color: "from-cyan-500 to-teal-500", initials: "DE" },
+  { name: "Creative Coders", course: "Front End Fundamentals", members: 20, progress: 84, next: "Project demo · Fri, 1:00 PM", color: "from-rose-400 to-orange-400", initials: "CC" },
+];
+const resources = [
+  { title: "JavaScript closures: a visual guide", type: "Lesson notes", course: "JavaScript Essentials", size: "2.4 MB", date: "Today", Icon: FileText, color: "bg-violet-100 text-violet-700" },
+  { title: "Relational database design", type: "Presentation", course: "Database Fundamentals", size: "5.8 MB", date: "Yesterday", Icon: BookOpen, color: "bg-cyan-100 text-cyan-700" },
+  { title: "Flexbox and grid reference", type: "Cheat sheet", course: "Front End Fundamentals", size: "1.2 MB", date: "Jun 12", Icon: FileText, color: "bg-amber-100 text-amber-700" },
+  { title: "Team communication workshop", type: "Video · 18 min", course: "Learning Soft Skills", size: "108 MB", date: "Jun 10", Icon: CalendarDays, color: "bg-emerald-100 text-emerald-700" },
+];
 
-export function PlaceholderView({
-  view,
-  onBack,
-}: {
-  view: ViewKey;
-  onBack: () => void;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const item = NAV.find((n) => n.key === view)!;
-  const Icon = item.Icon;
-  useGSAP(
-    () => {
-      gsap.to(".ph-float", {
-        y: -12,
-        duration: 2.2,
-        ease: "sine.inOut",
-        yoyo: true,
-        repeat: -1,
-      });
-      gsap.to(".ph-ring", {
-        scale: 1.6,
-        opacity: 0,
-        duration: 2.4,
-        ease: "power2.out",
-        repeat: -1,
-        stagger: 0.8,
-      });
-    },
-    { scope: ref },
-  );
-  return (
-    <div
-      ref={ref}
-      className="flex min-h-[380px] flex-col items-center justify-center text-center"
-    >
-      <div className="stagger-in ph-float relative mb-6">
-        {[0, 1, 2].map((i) => (
-          <span key={i} className="ph-ring absolute inset-0 rounded-[28px] border-2 border-cyan-400/60" />
-        ))}
-        <span className="relative grid h-24 w-24 place-items-center rounded-[28px] bg-[linear-gradient(135deg,#0f5b70,#0b3e4e)] text-white shadow-[0_26px_50px_-14px_rgba(6,60,78,0.7)]">
-          <Icon size={38} />
-        </span>
-      </div>
-      <h2 className="stagger-in text-[22px] font-bold text-slate-900">{item.label}</h2>
-      <p className="stagger-in mt-1.5 max-w-sm text-[13px] text-slate-500">
-        {COPY[view] ?? ""} This section is coming soon.
-      </p>
-      <button
-        type="button"
-        onClick={onBack}
-        className="stagger-in mt-5 rounded-xl bg-[#0d5468] px-5 py-2.5 text-[12px] font-bold text-white shadow-[0_12px_24px_-10px_rgba(13,84,104,0.9)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#0b6a82]"
-      >
-        Back to classes
-      </button>
-    </div>
-  );
+function SectionHeading({ title, subtitle, action }: { title: string; subtitle: string; action: string }) {
+  return <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-[15px] font-bold text-slate-900">{title}</h2><p className="mt-0.5 text-[11px] text-slate-400">{subtitle}</p></div><span className="rounded-full bg-cyan-50 px-2.5 py-1 text-[10px] font-semibold text-cyan-700">{action}</span></div>;
+}
+function DemoMark() { return <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-[9px] font-semibold text-amber-700"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" />{DEMO}</span>; }
+
+export function TraineesView() {
+  return <div className="space-y-4"><div className="stagger-in flex justify-end"><DemoMark /></div><section className="grid gap-3 sm:grid-cols-3">{[["Enrolled trainees", "1,094", Users, "Across 10 classes"], ["Average progress", "73%", Activity, "+6% this month"], ["Need attention", "12", Clock3, "Review their activity"]].map(([label, value, Icon, note]) => { const I = Icon as typeof Users; return <div key={String(label)} className={`${panel} stagger-in`}><div className="flex items-center justify-between"><p className="text-[11px] text-slate-500">{String(label)}</p><I size={16} className="text-cyan-700" /></div><p className="mt-2 text-2xl font-bold text-slate-900">{String(value)}</p><p className="mt-1 text-[10px] text-slate-400">{String(note)}</p></div>; })}</section><section className={`${panel} stagger-in`}><SectionHeading title="Trainee directory" subtitle="Recent learner activity across your classes" action="Sample profiles"/><div className="overflow-x-auto"><table className="w-full min-w-[650px] text-left"><thead><tr className="border-b border-slate-200/70 text-[10px] text-slate-400"><th className="pb-3 font-medium">TRAINEE</th><th className="pb-3 font-medium">CLASS</th><th className="pb-3 font-medium">PROGRESS</th><th className="pb-3 font-medium">STATUS</th><th className="pb-3" /></tr></thead><tbody>{trainees.map(t => <tr key={t.email} className="border-b border-slate-100 last:border-0"><td className="py-3"><div className="flex items-center gap-2.5"><span className={`grid h-8 w-8 place-items-center rounded-full text-[10px] font-bold ${t.color}`}>{t.initials}</span><div><p className="text-[11px] font-semibold text-slate-700">{t.name}</p><p className="text-[10px] text-slate-400">{t.email}</p></div></div></td><td className="text-[11px] text-slate-600">{t.course}</td><td><div className="flex items-center gap-2"><div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-cyan-500" style={{ width: `${t.progress}%` }} /></div><span className="text-[10px] text-slate-500">{t.progress}%</span></div></td><td><span className={`rounded-full px-2 py-1 text-[9px] font-medium ${t.status === "On track" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>{t.status}</span></td><td><button aria-label={`More options for ${t.name}`} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"><MoreHorizontal size={15}/></button></td></tr>)}</tbody></table></div></section></div>;
+}
+
+export function DiscussionsView() {
+  return <div className="space-y-4"><div className="stagger-in flex justify-end"><DemoMark /></div><section className={`${panel} stagger-in`}><SectionHeading title="Class discussions" subtitle="Recent conversations from your learning community" action="3 sample threads"/><div className="space-y-3">{discussions.map(d => <article key={d.title} className="rounded-2xl border border-slate-100 bg-white/60 p-4 transition hover:border-cyan-200"><div className="flex items-start gap-3"><span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-[10px] font-bold ${d.color}`}>{d.initials}</span><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className="text-[12px] font-bold text-slate-800">{d.title}</h3><span className="rounded-full bg-slate-100 px-2 py-0.5 text-[9px] text-slate-500">{d.tag}</span></div><p className="mt-1 text-[11px] leading-relaxed text-slate-500">{d.text}</p><div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] text-slate-400"><span>{d.author}</span><span>·</span><span>{d.course}</span><span>·</span><span>{d.time}</span></div></div><span className="flex items-center gap-1 text-[10px] text-slate-500"><MessageCircle size={13}/>{d.replies}</span></div></article>)}</div><div className="mt-4 flex items-center gap-2 rounded-xl bg-cyan-50/70 p-2"><input aria-label="Write a discussion message" placeholder="Write a message to your classes…" className="min-w-0 flex-1 bg-transparent px-2 text-[11px] outline-none placeholder:text-slate-400"/><button onClick={() => alert("Demo: your message is ready to send when connected to live data.")} className="rounded-lg bg-[#0d5468] p-2 text-white hover:bg-[#0b6a82]" aria-label="Send message"><Send size={14}/></button></div></section></div>;
+}
+
+export function GroupsView() {
+  return <div className="space-y-4"><div className="stagger-in flex justify-end"><DemoMark /></div><SectionHeading title="Learning groups" subtitle="Cohorts, project teams and their upcoming sessions" action="3 sample groups"/><div className="grid gap-4 lg:grid-cols-3">{groups.map(g => <article key={g.name} className={`${panel} stagger-in overflow-hidden p-0`}><div className={`flex h-24 items-end bg-gradient-to-br ${g.color} p-4`}><span className="grid h-12 w-12 place-items-center rounded-2xl border border-white/40 bg-white/20 text-sm font-bold text-white backdrop-blur">{g.initials}</span><button aria-label={`More options for ${g.name}`} className="ml-auto self-start rounded-lg p-1.5 text-white/80 hover:bg-white/20"><MoreHorizontal size={17}/></button></div><div className="p-4"><h3 className="text-[14px] font-bold text-slate-800">{g.name}</h3><p className="mt-1 text-[10px] text-slate-400">{g.course}</p><div className="mt-4 flex justify-between text-[10px] text-slate-500"><span className="flex items-center gap-1"><Users size={12}/>{g.members} members</span><span>{g.progress}% complete</span></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full bg-gradient-to-r ${g.color}`} style={{width:`${g.progress}%`}}/></div><div className="mt-4 flex items-start gap-2 rounded-xl bg-slate-50 p-2.5 text-[10px] text-slate-600"><CalendarDays size={13} className="mt-0.5 shrink-0 text-cyan-700"/>{g.next}</div></div></article>)}</div></div>;
+}
+
+export function LibraryView() {
+  return <div className="space-y-4"><div className="stagger-in flex justify-end"><DemoMark /></div><div className={`${panel} stagger-in`}><SectionHeading title="Learning library" subtitle="Shared materials and resources for your classes" action="4 sample resources"/><div className="mb-4 flex items-center gap-2 rounded-xl border border-slate-100 bg-white/70 px-3 py-2"><Search size={14} className="text-slate-400"/><input aria-label="Search library" placeholder="Search resources…" className="w-full bg-transparent text-[11px] outline-none placeholder:text-slate-400"/></div><div className="divide-y divide-slate-100">{resources.map(r => <article key={r.title} className="flex flex-wrap items-center gap-3 py-3 first:pt-0"><span className={`grid h-10 w-10 place-items-center rounded-xl ${r.color}`}><r.Icon size={17}/></span><div className="min-w-0 flex-1"><h3 className="truncate text-[11px] font-semibold text-slate-700">{r.title}</h3><p className="mt-0.5 text-[9px] text-slate-400">{r.type} · {r.course}</p></div><span className="hidden text-[10px] text-slate-400 sm:block">{r.size}</span><span className="w-16 text-right text-[10px] text-slate-400">{r.date}</span><button aria-label={`Open ${r.title}`} onClick={() => alert("Demo resource: connect your files to open this item.")} className="rounded-lg p-2 text-cyan-700 transition hover:bg-cyan-50"><ArrowUpRight size={15}/></button></article>)}</div></div><div className={`${panel} stagger-in flex items-center gap-3`}><span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-700"><CheckCircle2 size={17}/></span><div className="flex-1"><p className="text-[11px] font-semibold text-slate-700">Resources are organized by class</p><p className="text-[10px] text-slate-400">Upload and share course files from one place.</p></div><span className="hidden text-[10px] text-slate-500 sm:block">14.2 MB used</span></div></div>;
 }

@@ -13,13 +13,14 @@ import {
   List,
   SearchX,
 } from "lucide-react";
+import { createClassItem } from "@/lib/classes";
 import type { ClassInput, ClassItem } from "@/lib/types";
 import { ClassCard, FeaturedCard, type CardActions } from "./ClassCards";
 import { Header, Magnetic, type Notice } from "./Header";
 import { CreateClassModal, DetailModal, Toasts, type ToastItem } from "./Modals";
 import { NAV, Sidebar, type ViewKey } from "./Sidebar";
 import { PopoverPanel, CountUp } from "./ui";
-import { OverviewView, PlaceholderView, ViewWrap } from "./Views";
+import { DiscussionsView, GroupsView, LibraryView, OverviewView, TraineesView, ViewWrap } from "./Views";
 
 gsap.registerPlugin(useGSAP, Flip);
 
@@ -190,63 +191,34 @@ export default function Dashboard({ initial }: { initial: ClassItem[] }) {
   };
 
   /* -------------------------------- actions -------------------------------- */
-  const toggleStatus = async (c: ClassItem) => {
+  const toggleStatus = (c: ClassItem) => {
     const next = c.status === "active" ? "inactive" : "active";
     capture();
     setClasses((all) => all.map((x) => (x.id === c.id ? { ...x, status: next } : x)));
     toast(`${c.title} is now ${next}`);
-    const res = await fetch(`/api/classes/${c.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: next }),
-    }).catch(() => null);
-    if (!res || !res.ok) {
-      capture();
-      setClasses((all) => all.map((x) => (x.id === c.id ? { ...x, status: c.status } : x)));
-      toast("Could not update the class");
-    }
   };
 
-  const removeClass = async (c: ClassItem) => {
+  const removeClass = (c: ClassItem) => {
     capture();
-    const prev = classes;
     setClasses((all) => all.filter((x) => x.id !== c.id));
     if (detailId === c.id) setDetailId(null);
     toast(`${c.title} deleted`);
-    const res = await fetch(`/api/classes/${c.id}`, { method: "DELETE" }).catch(() => null);
-    if (!res || !res.ok) {
-      capture();
-      setClasses(prev);
-      toast("Could not delete the class");
-    }
   };
 
-  const pinClass = async (c: ClassItem) => {
+  const pinClass = (c: ClassItem) => {
     const next = !c.featured;
-    const res = await fetch(`/api/classes/${c.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ featured: next }),
-    }).catch(() => null);
-    if (!res || !res.ok) return toast("Could not update the class");
-    const list = await fetch("/api/classes", { cache: "no-store" })
-      .then((r) => r.json() as Promise<ClassItem[]>)
-      .catch(() => null);
-    if (list) {
-      capture();
-      setClasses(list);
-    }
+    capture();
+    setClasses((all) => {
+      if (!next) return all.map((item) => item.id === c.id ? { ...item, featured: false } : item);
+      const otherPinned = all.filter((item) => item.featured && item.id !== c.id);
+      const unpinId = otherPinned.length >= 2 ? otherPinned[0].id : null;
+      return all.map((item) => ({ ...item, featured: item.id === c.id || (item.featured && item.id !== unpinId) }));
+    });
     toast(next ? `${c.title} pinned to top` : `${c.title} unpinned`);
   };
 
   const createClass = async (input: ClassInput) => {
-    const res = await fetch("/api/classes", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    });
-    if (!res.ok) throw new Error("failed");
-    const created = (await res.json()) as ClassItem;
+    const created = createClassItem(input);
     capture();
     setFilter("all");
     setQuery("");
@@ -269,7 +241,7 @@ export default function Dashboard({ initial }: { initial: ClassItem[] }) {
   return (
     <div
       ref={root}
-      className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-[linear-gradient(135deg,#dbe9ef_0%,#e3ecf5_40%,#ece6f2_75%,#f3e7ea_100%)] p-3 md:p-8"
+      className="relative flex h-dvh w-full items-center justify-center overflow-hidden bg-[linear-gradient(135deg,#dbe9ef_0%,#e3ecf5_40%,#ece6f2_75%,#f3e7ea_100%)] p-0"
     >
       {/* ambient background */}
       <div className="pointer-events-none absolute inset-0">
@@ -280,12 +252,12 @@ export default function Dashboard({ initial }: { initial: ClassItem[] }) {
         <div className="spot absolute top-0 left-0 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.75),transparent_65%)]" />
       </div>
 
-      <div className="frame-shell relative w-full max-w-[1360px] rounded-[30px] bg-[linear-gradient(135deg,#34d3e8_0%,#1aa0cf_45%,#0d5a70_100%)] p-[2.5px] shadow-[0_40px_90px_-30px_rgba(6,60,80,0.55)] md:rounded-[46px]">
-        <div className="flex h-[calc(100dvh-1.5rem)] max-h-[900px] min-h-[560px] flex-col-reverse gap-3 overflow-hidden rounded-[28px] bg-[radial-gradient(circle_at_0%_100%,#f6e6e3_0%,transparent_35%),radial-gradient(circle_at_100%_60%,#e4e1f6_0%,transparent_40%),linear-gradient(135deg,#dfedf3_0%,#e6eef7_50%,#eceaf6_100%)] p-3 md:h-[calc(100dvh-4rem)] md:flex-row md:gap-0 md:rounded-[44px] md:p-6">
+      <div className="frame-shell relative h-full w-full rounded-none bg-[linear-gradient(135deg,#34d3e8_0%,#1aa0cf_45%,#0d5a70_100%)] p-0 shadow-none">
+        <div className="flex h-full min-h-0 flex-col-reverse gap-0 overflow-hidden rounded-none bg-[radial-gradient(circle_at_0%_100%,#f6e6e3_0%,transparent_35%),radial-gradient(circle_at_100%_60%,#e4e1f6_0%,transparent_40%),linear-gradient(135deg,#dfedf3_0%,#e6eef7_50%,#eceaf6_100%)] p-0 md:flex-row">
           <Sidebar view={view} onChange={changeView} />
 
           <main className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[24px] border border-white/70 bg-[linear-gradient(100deg,rgba(255,255,255,0.82)_0%,rgba(236,245,251,0.6)_35%,rgba(240,238,252,0.55)_100%)] shadow-[0_30px_60px_-30px_rgba(13,70,90,0.35)] backdrop-blur-2xl md:-ml-7 md:rounded-[28px] md:pl-7">
-            <div className="px-4 pt-4 md:px-6 md:pt-5">
+            <div className="relative z-40 px-4 pt-4 md:px-6 md:pt-5">
               <Header
                 query={query}
                 onQuery={(q) => {
@@ -304,7 +276,7 @@ export default function Dashboard({ initial }: { initial: ClassItem[] }) {
               />
             </div>
 
-            <div className="page-head flex flex-wrap items-end justify-between gap-3 px-4 pt-4 pb-3 md:px-6">
+            <div className="page-head relative z-30 flex flex-wrap items-end justify-between gap-3 px-4 pt-4 pb-3 md:px-6">
               <div>
                 <button
                   type="button"
@@ -424,7 +396,11 @@ export default function Dashboard({ initial }: { initial: ClassItem[] }) {
               )}
             </div>
 
-            <div ref={content} className="scroll-slim min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pt-2 pb-6 md:px-6">
+            <div ref={content} className="scroll-slim relative z-0 min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pt-2 pb-6 md:px-6">
+              <div className="mb-3 flex items-center gap-2 rounded-xl border border-amber-200/70 bg-amber-50/80 px-3 py-2 text-[10px] text-amber-800">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                Preview mode · The information shown across this dashboard is sample data.
+              </div>
               <ViewWrap key={view} delay={introDone ? 0 : 1.15}>
                 {view === "classes" && (
                   <>
@@ -480,9 +456,10 @@ export default function Dashboard({ initial }: { initial: ClassItem[] }) {
                   </>
                 )}
                 {view === "dashboard" && <OverviewView classes={classes} />}
-                {view !== "classes" && view !== "dashboard" && (
-                  <PlaceholderView view={view} onBack={() => changeView("classes")} />
-                )}
+                {view === "trainees" && <TraineesView />}
+                {view === "discussions" && <DiscussionsView />}
+                {view === "groups" && <GroupsView />}
+                {view === "library" && <LibraryView />}
               </ViewWrap>
             </div>
           </main>
